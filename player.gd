@@ -31,6 +31,8 @@ func _ready() -> void:
 	cam.zoom = Vector2(2.0, 2.0)
 	cam.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
 	add_child(cam)
+	cam.make_current()
+
 	
 	visuals = Node2D.new()
 	visuals.draw.connect(func():
