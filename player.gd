@@ -18,6 +18,7 @@ var land_squash: float = 0.0
 var jumps_left: int = 2
 var is_flipping: bool = false
 var flip_progress: float = 0.0
+var gravity_scale: float = 1.0
 
 func _ready() -> void:
 	var col := CollisionShape2D.new()
@@ -32,7 +33,6 @@ func _ready() -> void:
 	cam.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
 	add_child(cam)
 	cam.make_current()
-
 	
 	visuals = Node2D.new()
 	visuals.draw.connect(func():
@@ -48,6 +48,13 @@ func _ready() -> void:
 	for l in [body_line, leg_l, leg_r, arm_l, arm_r]:
 		visuals.add_child(l)
 
+func bounce(force: float) -> void:
+	velocity.y = force
+	jumps_left = 1
+	is_flipping = true
+	flip_progress = 0.0
+	RetroSFX.play(self, "double_jump")
+
 func _make_line() -> Line2D:
 	var line := Line2D.new()
 	line.width = 4.0
@@ -60,7 +67,7 @@ func _make_line() -> Line2D:
 
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
-		velocity += get_gravity() * delta
+		velocity += get_gravity() * gravity_scale * delta
 	else:
 		jumps_left = 2
 		is_flipping = false
