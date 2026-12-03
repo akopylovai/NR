@@ -21,6 +21,7 @@ var respawn_pos := Vector2(90, 380)
 
 var eraser_node: Area2D = null
 var eraser_trigger_x: float = 999999.0
+var eraser_stop_x: float = 999999.0
 var eraser_active: bool = false
 var moon_zone_start_x: float = 999999.0
 var base_gravity: float = 1.0
@@ -49,49 +50,58 @@ func _load_level_data(num: int) -> void:
 	var springs := []
 	var stars := []
 	var checks := []
+	var span := 5900.0
 	var door_pos := Vector2.ZERO
 
-	if num == 1: # АРИФМЕТИКА (~45-60 сек)
+	if num == 1:
 		plats = [[240,460,460],[620,420,180],[920,360,160],[1280,380,420],[1980,210,240],[2820,260,340],[3180,360,130],[3460,300,120],[3760,240,120],[4140,320,480],[4620,320,280],[5820,220,420]]
 		m_plats = [[1660,360,160,0,-150,2.0],[2320,220,160,180,0,2.2],[4960,320,150,0,-160,2.4],[5320,180,150,180,0,2.5]]
 		spikes = [[300,444],[1200,364],[1350,364],[1980,194],[4020,304],[4140,304],[4260,304],[5710,204]]
 		stars = [[300,380],[620,360],[920,300],[1275,300],[1660,170],[1980,130],[2410,160],[2880,200],[3180,300],[3460,240],[3760,180],[4140,210],[4960,120],[5410,120],[5820,140]]
 		checks = [[2760,252],[4580,312]]
-		door_pos = Vector2(5960, 174)
-	elif num == 2: # ГЕОМЕТРИЯ (~50-70 сек)
+		span = 5950.0
+		door_pos = Vector2(5960 + span, 174)
+	elif num == 2:
 		plats = [[220,460,400],[640,210,260],[1020,440,240],[1380,220,200],[1780,40,320],[2260,260,320],[3140,360,300],[3620,160,300],[4040,420,220],[4420,420,220],[4860,200,420]]
 		m_plats = [[2760,180,160,0,150,2.2]]
 		springs = [[340,444,-720],[1080,424,-760],[1430,204,-760],[2360,244,-740],[3230,344,-780],[4090,404,-760],[4470,404,-760]]
 		spikes = [[640,194],[1740,24],[3080,344],[4760,184],[4880,184]]
 		stars = [[340,220],[640,130],[1080,190],[1430,-20],[1840,-20],[2560,40],[2760,120],[3230,120],[3680,100],[4090,180],[4470,180]]
 		checks = [[2200,252],[3560,152]]
-		door_pos = Vector2(5000, 154)
-	elif num == 3: # ФИЗИКА: ЛУНА (~50-70 сек)
+		span = 5050.0
+		door_pos = Vector2(5000 + span, 154)
+	elif num == 3:
 		base_gravity = 0.52
 		plats = [[200,460,340],[760,360,160],[1340,280,160],[2220,200,180],[2880,280,340],[3420,360,150],[4040,260,150],[5340,260,460]]
 		m_plats = [[1740,320,160,0,-190,2.4],[4680,240,160,220,0,2.5]]
 		spikes = [[1340,264],[4040,244],[5220,244],[5360,244]]
 		stars = [[480,280],[1040,180],[1340,140],[1740,80],[2520,80],[2940,220],[3720,180],[4360,110],[4790,160],[5290,140]]
 		checks = [[2820,272]]
-		door_pos = Vector2(5500, 214)
-	else: # КОНТРОЛЬНАЯ: Арифметика + Геометрия + Физика + Ластик (~1.5-2.5 мин)
+		span = 5450.0
+		door_pos = Vector2(5500 + span, 214)
+	else:
 		plats = [[240,460,440],[620,400,150],[1280,220,360],[1720,300,340],[2160,80,240],[2560,380,240],[3480,260,360],[4040,340,160],[4660,260,160],[5280,320,220],[5820,240,460]]
 		m_plats = [[920,360,160,0,-150,2.2],[2960,180,160,180,0,2.4]]
 		springs = [[1820,284,-750],[2620,364,-780],[5340,304,-620]]
 		spikes = [[320,444],[1220,204],[1360,204],[2160,64],[4660,244],[5700,224],[5840,224]]
 		stars = [[320,380],[620,340],[920,170],[1290,130],[1820,60],[2160,0],[2620,140],[3050,120],[4340,160],[4960,100],[5340,60],[5770,120]]
-		checks = [[1660,292],[3420,252]]
-		moon_zone_start_x = 3480.0
+		checks = [[1660,292],[3420,252],[5800,232]]
+		span = 5950.0
+		moon_zone_start_x = 3480.0 + span
 		eraser_trigger_x = 3550.0
-		_create_eraser(Vector2(3150, 260))
-		door_pos = Vector2(5980, 194)
+		eraser_stop_x = 5720.0 + span
+		_create_eraser(Vector2(-5000, 0))
+		door_pos = Vector2(5980 + span, 194)
 
-	for p in plats: _platform(Vector2(p[0], p[1]), p[2])
-	for m in m_plats: _moving_platform(Vector2(m[0], m[1]), m[2], Vector2(m[3], m[4]), m[5])
-	for sp in springs: _spring(Vector2(sp[0], sp[1]), sp[2])
-	for sk in spikes: _spikes(Vector2(sk[0], sk[1]))
-	for st in stars: _star(Vector2(st[0], st[1]))
-	for ch in checks: _checkpoint(Vector2(ch[0], ch[1]))
+	for mult in [0.0, 1.0]:
+		var dx: float = span * mult
+		for p in plats: _platform(Vector2(p[0] + dx, p[1]), p[2])
+		for m in m_plats: _moving_platform(Vector2(m[0] + dx, m[1]), m[2], Vector2(m[3], m[4]), m[5] + mult * 0.25)
+		for sp in springs: _spring(Vector2(sp[0] + dx, sp[1]), sp[2])
+		for sk in spikes: _spikes(Vector2(sk[0] + dx, sk[1]))
+		for st in stars: _star(Vector2(st[0] + dx, st[1]))
+		for ch in checks: _checkpoint(Vector2(ch[0] + dx, ch[1]))
+	_checkpoint(Vector2(span + 120, 452))
 	_door(door_pos)
 func _create_eraser(pos: Vector2) -> void:
 	eraser_node = Area2D.new()
@@ -139,7 +149,7 @@ func _respawn_player() -> void:
 	player.velocity = Vector2.ZERO
 	if is_instance_valid(eraser_node):
 		eraser_active = false
-		eraser_node.position = Vector2(3150, 260)
+		eraser_node.position = Vector2(-5000, 0)
 
 func _physics_process(delta: float) -> void:
 	if finished: return
@@ -147,10 +157,16 @@ func _physics_process(delta: float) -> void:
 		if level_num == 4:
 			player.gravity_scale = 0.52 if player.position.x >= moon_zone_start_x else 1.0
 		if is_instance_valid(eraser_node):
-			if player.position.x >= eraser_trigger_x: eraser_active = true
+			if not eraser_active and player.position.x >= eraser_trigger_x and player.position.x < eraser_stop_x:
+				eraser_active = true
+				eraser_node.position = Vector2(player.position.x - 260.0, player.position.y)
 			if eraser_active:
-				eraser_node.position.x += 275.0 * delta
-				eraser_node.position.y = player.position.y
+				if eraser_node.position.x < eraser_stop_x:
+					eraser_node.position.x += 235.0 * delta
+					eraser_node.position.y = player.position.y
+				else:
+					eraser_active = false
+					eraser_node.position = Vector2(-5000, 0)
 	for mp in moving_platforms:
 		mp["time"] += delta * mp["speed"]
 		mp["node"].position = mp["start"] + mp["offset"] * ((sin(mp["time"]) + 1.0) * 0.5)
