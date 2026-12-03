@@ -13,7 +13,7 @@ config_version=5
 config/name="Extra"
 run/main_scene="uid://kn4luaocsaxy"
 config/features=PackedStringArray("4.7", "Mobile")
-config/icon="res://icon.svg"
+config/icon="uid://ba7seobfqqvix"
 
 [display]
 

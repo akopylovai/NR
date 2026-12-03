@@ -17,6 +17,7 @@ var total_stars: int = 0
 var finished: bool = false
 var moving_platforms: Array[Dictionary] = []
 var stars_list: Array[Area2D] = []
+var eraser_node: Area2D = null
 
 func _ready() -> void:
 	var parallax := Parallax2D.new()
@@ -34,16 +35,17 @@ func _ready() -> void:
 		_build_level_1()
 	elif level_num == 2:
 		_build_level_2()
-	else:
-		grav = 0.52 # Низкая гравитация на 3 уровне (Физика: Луна)
+	elif level_num == 3:
+		grav = 0.52
 		_build_level_3()
+	else:
+		_build_level_4()
 
 	player = StickmanPlayer.new()
 	player.position = Vector2(90, 380)
 	player.gravity_scale = grav
 	add_child(player)
 
-# УРОВЕНЬ 1: АРИФМЕТИКА
 func _build_level_1() -> void:
 	_platform(Vector2(220, 460), 420)
 	_spikes(Vector2(290, 444))
@@ -69,7 +71,6 @@ func _build_level_1() -> void:
 	_spikes(Vector2(2820, 284))
 	_door(Vector2(3030, 254))
 
-# УРОВЕНЬ 2: ГЕОМЕТРИЯ (Пружинки-батуты)
 func _build_level_2() -> void:
 	_platform(Vector2(200, 460), 360)
 	_spring(Vector2(310, 444), -720.0)
@@ -90,7 +91,6 @@ func _build_level_2() -> void:
 	_spikes(Vector2(2120, 184))
 	_door(Vector2(2280, 154))
 
-# УРОВЕНЬ 3: ФИЗИКА (Лунная гравитация g = 1.62)
 func _build_level_3() -> void:
 	_platform(Vector2(180, 460), 300)
 	_star(Vector2(420, 300))
@@ -108,9 +108,50 @@ func _build_level_3() -> void:
 	_spikes(Vector2(2520, 284))
 	_door(Vector2(2650, 254))
 
+func _build_level_4() -> void:
+	_platform(Vector2(260, 460), 500)
+	_spikes(Vector2(340, 444))
+	_star(Vector2(340, 380))
+	_platform(Vector2(680, 420), 220)
+	_star(Vector2(680, 360))
+	_spring(Vector2(740, 404), -680.0)
+	_platform(Vector2(1050, 260), 280)
+	_star(Vector2(1050, 200))
+	_platform(Vector2(1480, 360), 340)
+	_spikes(Vector2(1440, 344))
+	_star(Vector2(1550, 300))
+	_platform(Vector2(1860, 310), 180)
+	_star(Vector2(1860, 250))
+	_platform(Vector2(2260, 280), 420)
+	_spikes(Vector2(2160, 264))
+	_door(Vector2(2400, 234))
+	_create_eraser(Vector2(-240, 300))
+func _create_eraser(pos: Vector2) -> void:
+	eraser_node = Area2D.new()
+	eraser_node.position = pos
+	var col := CollisionShape2D.new()
+	var sh := RectangleShape2D.new()
+	sh.size = Vector2(180, 1200)
+	col.shape = sh
+	eraser_node.add_child(col)
+	eraser_node.draw.connect(func():
+		eraser_node.draw_rect(Rect2(Vector2(-90, -600), Vector2(180, 1200)), Color(0.85, 0.25, 0.25, 0.35), true)
+		eraser_node.draw_line(Vector2(90, -600), Vector2(90, 600), RED_PEN, 5.0, false)
+	)
+	eraser_node.body_entered.connect(func(b):
+		if b == player and not finished:
+			finished = true
+			level_failed.emit()
+	)
+	add_child(eraser_node)
+
 func _physics_process(delta: float) -> void:
 	if finished:
 		return
+	if is_instance_valid(eraser_node):
+		eraser_node.position.x += 255.0 * delta
+		if is_instance_valid(player):
+			eraser_node.position.y = player.position.y
 	for mp in moving_platforms:
 		mp["time"] += delta * mp["speed"]
 		mp["node"].position = mp["start"] + mp["offset"] * ((sin(mp["time"]) + 1.0) * 0.5)
@@ -235,12 +276,10 @@ static func draw_sheet(node: Control, sheet_size: Vector2) -> void:
 	for y in range(0, int(sheet_size.y) + 32, 32):
 		node.draw_line(Vector2(0, y), Vector2(sheet_size.x, y), Color("#cde0f5"), 1.0, false)
 
-	# Рукописные формулы, пометки и графики на тетрадном листе
 	var font := ThemeDB.fallback_font
 	var ink := Color(0.1, 0.23, 0.54, 0.22)
 	var red_ink := Color(0.85, 0.15, 0.15, 0.28)
 
-	# 1. График параболы y = x^2 по клеткам
 	var ox := 192.0
 	var oy := 224.0
 	node.draw_line(Vector2(ox - 96, oy), Vector2(ox + 96, oy), ink, 1.5, false)
@@ -251,21 +290,19 @@ static func draw_sheet(node: Control, sheet_size: Vector2) -> void:
 		var py := -(px * px) * 0.022
 		parab.append(Vector2(ox + px, oy + py))
 	node.draw_polyline(parab, ink, 1.5, false)
-	node.draw_string(font, Vector2(ox + 45, oy - 95), "y = x²", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, ink)
+	node.draw_string(font, Vector2(ox + 45, oy - 95), "y = x^2", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, ink)
 
-	# 2. Прямоугольный треугольник и теорема Пифагора
 	var tx := 928.0
 	var ty := 544.0
 	node.draw_polyline(PackedVector2Array([Vector2(tx, ty), Vector2(tx + 96, ty), Vector2(tx, ty - 64), Vector2(tx, ty)]), ink, 1.5, false)
 	node.draw_string(font, Vector2(tx - 18, ty - 26), "a", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, ink)
 	node.draw_string(font, Vector2(tx + 44, ty + 18), "b", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, ink)
 	node.draw_string(font, Vector2(tx + 54, ty - 38), "c", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, ink)
-	node.draw_string(font, Vector2(tx - 10, ty + 42), "a² + b² = c²", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, ink)
+	node.draw_string(font, Vector2(tx - 10, ty + 42), "a^2 + b^2 = c^2", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, ink)
 
-	# 3. Уравнения и пометки на полях
-	node.draw_string(font, Vector2(544, 128), "E = mc²", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, ink)
-	node.draw_string(font, Vector2(896, 160), "sin²α + cos²α = 1", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, ink)
-	node.draw_string(font, Vector2(160, 576), "F = m · a", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, ink)
-	node.draw_string(font, Vector2(576, 512), "g = 1.62 м/с²", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, ink)
+	node.draw_string(font, Vector2(544, 128), "E = mc^2", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, ink)
+	node.draw_string(font, Vector2(896, 160), "sin^2(a) + cos^2(a) = 1", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, ink)
+	node.draw_string(font, Vector2(160, 576), "F = m * a", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, ink)
+	node.draw_string(font, Vector2(576, 512), "g = 1.62", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, ink)
 	node.draw_string(font, Vector2(1088, 96), "Д/З №4", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, red_ink)
 	node.draw_string(font, Vector2(64, 96), "См.!", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, red_ink)
