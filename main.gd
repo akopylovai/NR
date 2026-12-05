@@ -99,21 +99,22 @@ func _build_hud() -> void:
 
 	var top := HBoxContainer.new()
 	top.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	top.offset_left = 16; top.offset_right = -16; top.offset_top = 12; top.offset_bottom = 46
+	top.offset_left = 48; top.offset_right = -48; top.offset_top = 36; top.offset_bottom = 160
 	cl.add_child(top)
 
 	lbl_st = Label.new()
 	lbl_st.text = "0 м"
 	lbl_st.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	lbl_st.add_theme_font_size_override("font_size", 20)
+	lbl_st.add_theme_font_size_override("font_size", 76)
 	lbl_st.add_theme_color_override("font_color", INK)
 	top.add_child(lbl_st)
 
 	var mid := HBoxContainer.new()
-	mid.add_theme_constant_override("separation", 6)
+	mid.add_theme_constant_override("separation", 24)
 	top.add_child(mid)
 
-	btn_snd = _make_btn("🔇" if sfx.muted else "🔊", 14)
+	btn_snd = _make_btn("🔇" if sfx.muted else "🔊", 56, 0.55, 0.85, 24)
+	btn_snd.custom_minimum_size = Vector2(120, 110)
 	btn_snd.pressed.connect(func():
 		sfx.muted = not sfx.muted
 		btn_snd.text = "🔇" if sfx.muted else "🔊"
@@ -122,7 +123,8 @@ func _build_hud() -> void:
 	)
 	mid.add_child(btn_snd)
 
-	var btn_swp := _make_btn("⇄", 14)
+	var btn_swp := _make_btn("⇄", 56, 0.55, 0.85, 24)
+	btn_swp.custom_minimum_size = Vector2(120, 110)
 	btn_swp.pressed.connect(func():
 		swapped = not swapped
 		_write_save()
@@ -134,7 +136,7 @@ func _build_hud() -> void:
 	lbl_rec.text = "Рекорд: %d м" % best_m
 	lbl_rec.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	lbl_rec.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	lbl_rec.add_theme_font_size_override("font_size", 20)
+	lbl_rec.add_theme_font_size_override("font_size", 76)
 	lbl_rec.add_theme_color_override("font_color", INK)
 	top.add_child(lbl_rec)
 
@@ -145,33 +147,34 @@ func _build_hud() -> void:
 
 	var vb := VBoxContainer.new()
 	vb.alignment = BoxContainer.ALIGNMENT_CENTER
-	vb.add_theme_constant_override("separation", 10)
+	vb.add_theme_constant_override("separation", 28)
 	ov_box.add_child(vb)
 
 	var title := Label.new()
 	title.text = "Бегуноид"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 42)
+	title.add_theme_font_size_override("font_size", 140)
 	title.add_theme_color_override("font_color", INK)
 	vb.add_child(title)
 
 	lbl_hint = Label.new()
 	lbl_hint.text = hint_text
 	lbl_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl_hint.add_theme_font_size_override("font_size", 19)
+	lbl_hint.add_theme_font_size_override("font_size", 64)
 	lbl_hint.add_theme_color_override("font_color", RED)
 	vb.add_child(lbl_hint)
 
-	var play_btn := _make_btn("▶ Играть", 20, 0.85, 1.0, 12)
+	var play_btn := _make_btn("▶ Играть", 76, 0.85, 1.0, 36)
+	play_btn.custom_minimum_size = Vector2(460, 150)
 	play_btn.pressed.connect(start_game)
 	vb.add_child(play_btn)
 
-	btn_l = _make_btn("◀", 22, 0.45, 0.65, 12)
-	btn_r = _make_btn("▶", 22, 0.45, 0.65, 12)
-	btn_s = _make_btn("▼", 22, 0.45, 0.65, 12)
-	btn_j = _make_btn("▲", 22, 0.45, 0.65, 12)
+	btn_l = _make_btn("◀", 88, 0.45, 0.65, 42)
+	btn_r = _make_btn("▶", 88, 0.45, 0.65, 42)
+	btn_s = _make_btn("▼", 88, 0.45, 0.65, 42)
+	btn_j = _make_btn("▲", 88, 0.45, 0.65, 42)
 	for b in [btn_l, btn_r, btn_s, btn_j]:
-		b.custom_minimum_size = Vector2(66, 66)
+		b.custom_minimum_size = Vector2(264, 264)
 		cl.add_child(b)
 
 	btn_l.button_down.connect(func(): if demo: start_game() else: touch_l = 1.0)
@@ -193,15 +196,16 @@ func _build_hud() -> void:
 
 func _apply_btns() -> void:
 	var pos_list := [btn_s, btn_j, btn_l, btn_r] if swapped else [btn_l, btn_r, btn_s, btn_j]
-	var offsets := [50.0, 122.0, -188.0, -116.0]
+	var offsets := [70.0, 360.0, -624.0, -334.0]
 	for i in range(4):
 		var b: Button = pos_list[i]
 		var left_side := i < 2
 		b.set_anchors_preset(Control.PRESET_BOTTOM_LEFT if left_side else Control.PRESET_BOTTOM_RIGHT)
-		b.offset_top = -80.0
-		b.offset_bottom = -14.0
+		b.offset_top = -314.0
+		b.offset_bottom = -50.0
 		b.offset_left = offsets[i]
-		b.offset_right = offsets[i] + 66.0
+		b.offset_right = offsets[i] + 264.0
+
 func start_game() -> void:
 	if not demo:
 		return
